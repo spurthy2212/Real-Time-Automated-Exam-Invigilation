@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>AI Exam Monitor Dashboard</title>
+
+    <!-- Google Font -->
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+
+    <!-- Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+
+    <style>
+        * {
+            box-sizing: border-box;
+            font-family: 'Poppins', sans-serif;
+        }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+            background: linear-gradient(135deg, rgba(10,10,40,0.85), rgba(30,30,80,0.9)),
+                        url('{{ url_for("static", filename="inp.jpg") }}');
+            background-size: cover;
+            background-position: center;
+            color: white;
+        }
+
+        /* HEADER */
+        header {
+            padding: 20px;
+            text-align: center;
+            backdrop-filter: blur(8px);
+            background: rgba(0,0,0,0.45);
+            border-bottom: 1px solid rgba(255,255,255,0.15);
+        }
+
+        header h1 {
+            font-size: 26px;
+            font-weight: 600;
+        }
+
+        header p {
+            font-size: 14px;
+            opacity: 0.85;
+        }
+
+        /* BUTTON BAR */
+        .controls {
+            margin: 20px 0;
+            text-align: center;
+        }
+
+        .controls a {
+            text-decoration: none;
+            color: white;
+            background: linear-gradient(135deg, #4CAF50, #2e8b57);
+            padding: 12px 26px;
+            margin: 10px;
+            border-radius: 30px;
+            font-weight: 500;
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            transition: all 0.3s ease;
+        }
+
+        .controls a.stop {
+            background: linear-gradient(135deg, #ff4b4b, #b30000);
+        }
+
+        .controls a:hover {
+            transform: scale(1.05);
+            box-shadow: 0 0 15px rgba(0,255,150,0.6);
+        }
+
+        /* MAIN DASHBOARD */
+        .dashboard {
+            display: grid;
+            grid-template-columns: 380px 1fr;
+            gap: 25px;
+            padding: 25px;
+            max-width: 1200px;
+            margin: auto;
+        }
+
+        /* ALERT PANEL */
+        .log-box {
+            height: 520px;
+            background: rgba(0,0,0,0.55);
+            border-radius: 16px;
+            padding: 15px;
+            overflow-y: auto;
+            box-shadow: 0 0 25px rgba(0,0,0,0.6);
+            border: 1px solid rgba(255,255,255,0.15);
+        }
+
+        .log-box h3 {
+            margin-bottom: 10px;
+            text-align: center;
+            border-bottom: 1px solid rgba(255,255,255,0.2);
+            padding-bottom: 8px;
+        }
+
+        .log-line {
+            font-size: 13px;
+            padding: 8px;
+            margin-bottom: 6px;
+            border-radius: 8px;
+            background: rgba(255,0,0,0.15);
+            border-left: 4px solid #ff4b4b;
+            animation: fadeIn 0.3s ease-in;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(5px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* VIDEO PANEL */
+        .video-panel {
+            background: rgba(0,0,0,0.55);
+            border-radius: 16px;
+            padding: 15px;
+            text-align: center;
+            box-shadow: 0 0 25px rgba(0,0,0,0.6);
+            border: 1px solid rgba(255,255,255,0.15);
+        }
+
+        .video-panel h3 {
+            margin-bottom: 10px;
+        }
+
+        .video-panel img {
+            width: 100%;
+            max-width: 720px;
+            border-radius: 14px;
+            border: 3px solid rgba(255,255,255,0.8);
+        }
+
+        /* SCROLLBAR */
+        ::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: #4CAF50;
+            border-radius: 5px;
+        }
+    </style>
+</head>
+
+<body>
+
+<header>
+    <h1>Real Time Automated Exam Invigilation Using Computer Vision Techniques</h1>
+    <p>Real-Time Cheating Detection Using CV & AI</p>
+</header>
+
+<div class="controls">
+    <a href="{{ url_for('start') }}">
+        <i class="fas fa-play"></i> Start Monitoring
+    </a>
+    <a href="{{ url_for('stop') }}" class="stop">
+        <i class="fas fa-stop"></i> Stop Monitoring
+    </a>
+</div>
+
+<div class="dashboard">
+
+    <!-- ALERTS -->
+    <div class="log-box" id="logBox">
+        <h3><i class="fas fa-triangle-exclamation"></i> Live Alerts</h3>
+    </div>
+
+    <!-- VIDEO -->
+    <div class="video-panel">
+        <h3><i class="fas fa-video"></i> Live Camera Feed</h3>
+        <img src="{{ url_for('video_feed') }}">
+    </div>
+
+</div>
+
+<script>
+function loadLogs() {
+    fetch('/logs_json')
+        .then(res => res.json())
+        .then(data => {
+            let box = document.getElementById("logBox");
+            box.innerHTML = "<h3><i class='fas fa-triangle-exclamation'></i> Live Alerts</h3>";
+            data.logs.forEach(msg => {
+                box.innerHTML += "<div class='log-line'>" + msg + "</div>";
+            });
+            box.scrollTop = box.scrollHeight;
+        });
+}
+
+setInterval(loadLogs, 500);
+</script>
+
+</body>
+</html>
